@@ -51,8 +51,8 @@ export default function HighSchoolsList({ selectedSchool, setSelectedSchool }: H
               </div>
 
               {/* Description */}
-              <p className="text-xs sm:text-sm text-slate-500 leading-relaxed font-medium">
-                {school.description}
+              <p className="text-xs sm:text-sm text-slate-500 leading-relaxed font-medium line-clamp-2">
+                {school.description.split('\n')[0]}
               </p>
 
               {/* Mini specialties preview */}
@@ -79,7 +79,7 @@ export default function HighSchoolsList({ selectedSchool, setSelectedSchool }: H
                 onClick={() => setSelectedSchool(school)}
                 className="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs flex items-center gap-1.5 transition-colors cursor-pointer shadow-sm"
               >
-                <span>شروط ومعايير القبول</span>
+                <span>عرض التفاصيل</span>
                 <GraduationCap className="h-4 w-4" />
               </button>
             </div>
@@ -147,7 +147,7 @@ export default function HighSchoolsList({ selectedSchool, setSelectedSchool }: H
                     <Landmark className="h-4 w-4 text-amber-500" />
                     <span>حول المدرسة العليا ومكانتها:</span>
                   </h4>
-                  <p className="text-sm text-slate-600 leading-relaxed font-medium">
+                  <p className="text-sm text-slate-600 leading-relaxed font-medium whitespace-pre-line">
                     {selectedSchool.description}
                   </p>
                 </div>
@@ -158,7 +158,7 @@ export default function HighSchoolsList({ selectedSchool, setSelectedSchool }: H
                     <ShieldCheck className="h-4 w-4 text-amber-700" />
                     <span>معايير القبول وشروط الالتحاق:</span>
                   </h4>
-                  <p className="text-xs sm:text-sm text-slate-700 leading-relaxed font-medium">
+                  <p className="text-xs sm:text-sm text-slate-700 leading-relaxed font-medium whitespace-pre-line">
                     {selectedSchool.admissionConditions}
                   </p>
                 </div>

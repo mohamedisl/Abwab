@@ -105,7 +105,7 @@ export default function SpecializationsTabs({ selectedSpecialty, setSelectedSpec
                 </div>
 
                 <h3 className="text-lg font-bold text-slate-900 font-display line-clamp-1">{spec.name}</h3>
-                <p className="text-xs text-slate-500 leading-relaxed line-clamp-3">{spec.description}</p>
+                <p className="text-xs text-slate-500 leading-relaxed line-clamp-2">{spec.description.split('\n')[0]}</p>
                 
                 {/* Accepted streams badges */}
                 <div className="flex flex-wrap gap-1 pt-1">
@@ -187,7 +187,7 @@ export default function SpecializationsTabs({ selectedSpecialty, setSelectedSpec
                     <Compass className="h-4 w-4 text-emerald-600" />
                     <span>نبذة عن التخصص:</span>
                   </h4>
-                  <p className="text-sm text-slate-600 leading-relaxed font-medium">
+                  <p className="text-sm text-slate-600 leading-relaxed font-medium whitespace-pre-line">
                     {selectedSpecialty.description}
                   </p>
                 </div>

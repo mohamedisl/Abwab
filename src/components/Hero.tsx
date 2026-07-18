@@ -23,9 +23,10 @@ export default function Hero({ setView, setSelectedSpecialty, setSelectedSchool 
   }>({ specialties: [], schools: [] });
 
   const handleSearch = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const query = e.target.value.toLowerCase().trim();
-    setSearchQuery(query);
+    const rawValue = e.target.value;
+    setSearchQuery(rawValue);
 
+    const query = rawValue.toLowerCase().trim();
     if (query === '') {
       setSearchResults({ specialties: [], schools: [] });
       return;

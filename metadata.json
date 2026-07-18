@@ -1,0 +1,6 @@
+{
+  "name": "الأبواب المفتوحة على الجامعة",
+  "description": "منصة تفاعلية لطلبة البكالوريا للاطلاع على التخصصات الجامعية والمدارس العليا وتوجيههم لاختيار مسارهم الدراسي المناسب.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

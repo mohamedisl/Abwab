@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { useState } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { motion } from 'motion/react';
 import { Search, Sparkles, BookOpen, Landmark, Award, BookMarked, ArrowLeft, X } from 'lucide-react';
 import { SPECIALIZATIONS, HIGH_SCHOOLS } from '../data';
@@ -21,31 +21,81 @@ export default function Hero({ setView, setSelectedSpecialty, setSelectedSchool 
     specialties: Specialization[];
     schools: School[];
   }>({ specialties: [], schools: [] });
+  const [isOpen, setIsOpen] = useState(false);
+  const containerRef = useRef<HTMLDivElement>(null);
 
-  const handleSearch = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const rawValue = e.target.value;
-    setSearchQuery(rawValue);
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (containerRef.current && !containerRef.current.contains(event.target as Node)) {
+        setIsOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+    };
+  }, []);
 
-    const query = rawValue.toLowerCase().trim();
-    if (query === '') {
+  const normalizeArabic = (text: string): string => {
+    if (!text) return '';
+    return text
+      .toLowerCase()
+      .replace(/[أإآا]/g, 'ا')
+      .replace(/ة/g, 'ه')
+      .replace(/[ىي]/g, 'ي')
+      .replace(/[\u064B-\u065F]/g, '') // remove Arabic diacritics
+      .trim();
+  };
+
+  const matchQuery = (textFields: string[], queryWords: string[]): boolean => {
+    const normalizedTarget = normalizeArabic(textFields.join(' '));
+    return queryWords.every((word) => normalizedTarget.includes(word));
+  };
+
+  const performSearch = (val: string) => {
+    const normalizedVal = val.trim();
+    if (normalizedVal === '') {
       setSearchResults({ specialties: [], schools: [] });
       return;
     }
 
-    const filteredSpecs = SPECIALIZATIONS.filter(
-      (s) =>
-        s.name.toLowerCase().includes(query) ||
-        s.description.toLowerCase().includes(query) ||
-        s.careerPaths.some((p) => p.toLowerCase().includes(query))
-    );
+    const queryWords = normalizeArabic(normalizedVal)
+      .split(/\s+/)
+      .filter((word) => word.length > 0);
 
-    const filteredSchools = HIGH_SCHOOLS.filter(
-      (s) =>
-        s.name.toLowerCase().includes(query) ||
-        s.abbreviation.toLowerCase().includes(query) ||
-        s.description.toLowerCase().includes(query) ||
-        s.specialties.some((p) => p.toLowerCase().includes(query))
-    );
+    if (queryWords.length === 0) {
+      setSearchResults({ specialties: [], schools: [] });
+      return;
+    }
+
+    const filteredSpecs = SPECIALIZATIONS.filter((s) => {
+      const specialtyFields = [
+        s.name,
+        s.description,
+        s.studyDuration,
+        ...s.requiredStreams,
+        ...s.careerPaths,
+        ...s.topUniversities,
+        ...s.keySubjects,
+        s.difficulty,
+        s.demandRate,
+      ];
+      return matchQuery(specialtyFields, queryWords);
+    });
+
+    const filteredSchools = HIGH_SCHOOLS.filter((s) => {
+      const schoolFields = [
+        s.name,
+        s.abbreviation,
+        s.location,
+        s.description,
+        s.admissionConditions,
+        s.duration,
+        ...s.specialties,
+        s.demandRate,
+      ];
+      return matchQuery(schoolFields, queryWords);
+    });
 
     setSearchResults({
       specialties: filteredSpecs.slice(0, 4),
@@ -53,16 +103,27 @@ export default function Hero({ setView, setSelectedSpecialty, setSelectedSchool 
     });
   };
 
+  const handleSearch = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const rawValue = e.target.value;
+    setSearchQuery(rawValue);
+    performSearch(rawValue);
+    setIsOpen(true);
+  };
+
   const handleSelectSpecialty = (spec: Specialization) => {
     setSelectedSpecialty(spec);
     setView('specialties');
     setSearchQuery('');
+    setIsOpen(false);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   const handleSelectSchool = (school: School) => {
     setSelectedSchool(school);
     setView('schools');
     setSearchQuery('');
+    setIsOpen(false);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   return (
@@ -105,6 +166,7 @@ export default function Hero({ setView, setSelectedSpecialty, setSelectedSchool 
 
         {/* Global Dynamic Search Engine */}
         <motion.div
+          ref={containerRef}
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6, delay: 0.3 }}
@@ -120,6 +182,7 @@ export default function Hero({ setView, setSelectedSpecialty, setSelectedSchool 
               placeholder="ابحث عن تخصص (مثال: طب، إعلام آلي...) أو مدرسة عليا..."
               value={searchQuery}
               onChange={handleSearch}
+              onFocus={() => setIsOpen(true)}
               className="w-full pr-3 pl-4 py-3 bg-transparent outline-none text-slate-900 placeholder:text-slate-400 font-medium text-base sm:text-lg"
               id="hero-search-input"
             />
@@ -129,6 +192,7 @@ export default function Hero({ setView, setSelectedSpecialty, setSelectedSchool 
                 onClick={() => {
                   setSearchQuery('');
                   setSearchResults({ specialties: [], schools: [] });
+                  setIsOpen(false);
                 }}
                 className="p-2 ml-2 hover:bg-slate-100 rounded-xl text-slate-400 hover:text-slate-600 transition-colors focus:outline-none cursor-pointer flex items-center justify-center"
                 aria-label="مسح البحث"
@@ -140,7 +204,7 @@ export default function Hero({ setView, setSelectedSpecialty, setSelectedSchool 
           </div>
 
           {/* Search Dropdown Results */}
-          {searchQuery && (
+          {isOpen && searchQuery && (
             <div className="absolute right-0 left-0 mt-3 bg-white text-slate-800 rounded-2xl shadow-2xl border border-slate-100 overflow-hidden z-40 text-right animate-in fade-in slide-in-from-top-2 duration-200">
               {searchResults.specialties.length === 0 && searchResults.schools.length === 0 ? (
                 <div className="p-6 text-center text-slate-500 font-medium">
@@ -159,6 +223,7 @@ export default function Hero({ setView, setSelectedSpecialty, setSelectedSchool 
                         {searchResults.specialties.map((spec) => (
                           <button
                             key={spec.id}
+                            type="button"
                             onClick={() => handleSelectSpecialty(spec)}
                             className="w-full text-right px-3 py-2.5 hover:bg-slate-50 rounded-xl transition-colors flex items-center justify-between group cursor-pointer"
                           >
@@ -188,6 +253,7 @@ export default function Hero({ setView, setSelectedSpecialty, setSelectedSchool 
                         {searchResults.schools.map((school) => (
                           <button
                             key={school.id}
+                            type="button"
                             onClick={() => handleSelectSchool(school)}
                             className="w-full text-right px-3 py-2.5 hover:bg-slate-50 rounded-xl transition-colors flex items-center justify-between group cursor-pointer"
                           >
@@ -222,10 +288,11 @@ export default function Hero({ setView, setSelectedSpecialty, setSelectedSchool 
           {['الطب', 'إعلام آلي', 'مدرسة المعمارية', 'محاسبة', 'مترجم محلف'].map((tag) => (
             <button
               key={tag}
+              type="button"
               onClick={() => {
                 setSearchQuery(tag);
-                const event = { target: { value: tag } } as React.ChangeEvent<HTMLInputElement>;
-                handleSearch(event);
+                performSearch(tag);
+                setIsOpen(true);
               }}
               className="px-2.5 py-1 rounded-lg bg-slate-800/60 hover:bg-slate-800 text-slate-300 border border-slate-700/50 hover:text-white transition-colors cursor-pointer"
             >
